@@ -72,11 +72,11 @@ const logoCollapsed = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 4
           </template>
           <template #actions>
             <ButtonIcon
-              class="theme-toggle"
-              type="secondary"
+              class="header-action"
+              type="tertiary"
               tone="neutral"
-              size="small"
-              shape="circle"
+              size="medium"
+              shape="square"
               :icon="isDarkMode ? 'MeeshSun01Icon' : 'MeeshMoonIcon'"
               :aria-label="isDarkMode ? 'Switch to light theme' : 'Switch to dark theme'"
               @click="toggleTheme"
@@ -149,7 +149,6 @@ const logoCollapsed = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 4
 .header-action, .notification-menu, .theme-toggle { display: inline-flex; align-items: center; justify-content: center; }
 .notification-menu :deep(.btn-icon), .header-action { width: 44px; height: 44px; }
 .mobile-menu-toggle, .mobile-brand, .mobile-navigation { display: none; }
-.theme-toggle { width: 42px; height: 42px; }
 .profile-menu { display: inline-flex; align-items: center; }
 .profile-menu :deep(.avatar-with-label) { max-width: 190px; }
 .profile-menu :deep(.avatar-label-name-small) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
