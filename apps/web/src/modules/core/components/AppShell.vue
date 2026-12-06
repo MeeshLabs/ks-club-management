@@ -156,7 +156,7 @@ const logoCollapsed = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 4
 .desktop-navigation :deep(.navlink-item) { color: var(--ks-nav-text); background-color: transparent; }
 .desktop-navigation :deep(.navlink-item:hover:not(.navlink-selected):not(.navlink-disabled)) { color: var(--ks-nav-text); background-color: var(--ks-nav-hover); }
 .desktop-navigation :deep(.navlink-selected.navlink-vertical) { color: var(--ks-nav-text); background-color: var(--ks-nav-active); border-color: var(--ks-nav-accent); }
-.dashboard-route-inactive :deep(.navlink-item[href="/"].navlink-selected.navlink-vertical) { color: var(--ks-nav-text); background-color: transparent; border-color: transparent; }
+.dashboard-route-inactive :deep(.navlink-item[href="/"].navlink-selected.navlink-vertical) { color: var(--ks-nav-text); background-color: transparent; border-color: transparent; border-left-width: 0; }
 .dashboard-route-inactive :deep(.navlink-item[href="/"].navlink-selected.navlink-vertical:hover) { background-color: var(--ks-nav-hover); }
 .desktop-navigation :deep(.navlink-icon), .desktop-navigation :deep(.sidebar-toggle-btn), .desktop-navigation :deep(.sidebar-toggle-icon) { color: var(--ks-nav-text); }
 .desktop-navigation :deep(.sidebar-divider) { border-color: var(--ks-nav-border); }
