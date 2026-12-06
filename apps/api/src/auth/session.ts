@@ -12,6 +12,7 @@ export interface AuthUser {
   id: string;
   displayName: string;
   whatsapp: string;
+  email: string | null;
   roles: Role[];
   permissions: Set<Permission>;
   mustChangePassword: boolean;
@@ -45,6 +46,7 @@ export async function loadSession(db: Db, token: string): Promise<{ sessionId: s
       id: u.id,
       displayName: u.displayName,
       whatsapp: u.whatsappE164,
+      email: u.email,
       roles: roleKeys,
       permissions: permissionsForRoles(roleKeys),
       mustChangePassword: u.mustChangePassword,
@@ -79,6 +81,8 @@ export function clearSessionCookie(reply: FastifyReply, cfg: Config) {
 export const publicMe = (u: AuthUser) => ({
   id: u.id,
   displayName: u.displayName,
+  whatsapp: u.whatsapp,
+  email: u.email,
   roles: u.roles,
   permissions: [...u.permissions],
   mustChangePassword: u.mustChangePassword,

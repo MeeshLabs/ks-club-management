@@ -1,4 +1,5 @@
 import { api, type Me } from "./apiClient";
+import type { AccountSettingsInput } from "@ks/shared";
 
 export const authService = {
   me: () => api<Me>("/me"),
@@ -7,4 +8,5 @@ export const authService = {
   changePassword: (body: { currentPassword: string; newPassword: string }) =>
     api("/auth/change-password", { method: "POST", body }),
   updateProfile: (body: unknown) => api("/auth/profile", { method: "PATCH", body }),
+  updateAccountSettings: (body: AccountSettingsInput) => api("/auth/account-settings", { method: "PATCH", body }),
 };

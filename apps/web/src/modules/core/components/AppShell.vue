@@ -1,14 +1,15 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
-import { RouterLink, RouterView, useRoute } from "vue-router";
-import { Button, Sidebar } from "@meeshlabs/foundation";
+import { RouterLink, RouterView, useRoute, useRouter } from "vue-router";
+import { Button, ButtonIcon, Dropdown, Sidebar } from "@meeshlabs/foundation";
 import { useSession } from "../store/session";
 import { useSignOut } from "../composables/useSignOut";
 import { useTheme } from "../composables/useTheme";
 
 const session = useSession();
 const route = useRoute();
-const { signingOut, signOut } = useSignOut();
+const router = useRouter();
+const { signOut } = useSignOut();
 const { isDarkMode, toggleTheme } = useTheme();
 const mobileMenuOpen = ref(false);
 
@@ -27,10 +28,11 @@ const foundationNavGroups = computed(() => ({
     label: "Workspace",
     items: visible.value.map(({ to, label }) => ({ to, label })),
   },
-  footer: {
-    items: [{ to: "/logout", label: signingOut.value ? "Signing out…" : "Sign out", isDisabled: signingOut.value }],
-  },
 }));
+const accountMenuItems = computed(() => [
+  { label: "Profile settings", onClick: () => router.push("/settings/profile") },
+  { label: "Sign out", onClick: signOut },
+]);
 
 watch(() => route.fullPath, () => { mobileMenuOpen.value = false; });
 
@@ -64,13 +66,28 @@ const logoCollapsed = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 4
           </RouterLink>
           <span class="topbar-caption">KS BADMINTON CLUB</span>
           <div class="topbar-account">
-            <span class="topbar-user">{{ session.me?.displayName }}</span>
-            <Button class="theme-toggle" type="secondary" :aria-label="isDarkMode ? 'Switch to light theme' : 'Switch to dark theme'" @click="toggleTheme">
-              <span aria-hidden="true">{{ isDarkMode ? "☀" : "☾" }}</span><span class="theme-toggle-label">{{ isDarkMode ? "Light mode" : "Dark mode" }}</span>
-            </Button>
-            <Button class="mobile-signout" type="secondary" :is-disabled="signingOut" @click="signOut">
-              {{ signingOut ? "Signing out…" : "Sign out" }}
-            </Button>
+            <ButtonIcon
+              class="theme-toggle"
+              type="secondary"
+              tone="neutral"
+              size="small"
+              shape="circle"
+              :icon="isDarkMode ? 'MeeshSun01Icon' : 'MeeshMoonIcon'"
+              :aria-label="isDarkMode ? 'Switch to light theme' : 'Switch to dark theme'"
+              @click="toggleTheme"
+            />
+            <Dropdown
+              class="profile-menu"
+              trigger-type="avatar"
+              avatar-type="initials"
+              :avatar-initials="session.me?.displayName ?? 'KS'"
+              :avatar-alt="`${session.me?.displayName ?? 'Member'} profile menu`"
+              :label="session.me?.displayName ?? 'Profile'"
+              :items="accountMenuItems"
+              size="small"
+              align="right"
+              position="bottom"
+            />
           </div>
         </header>
 
@@ -97,9 +114,11 @@ const logoCollapsed = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 4
 .topbar { position: sticky; top: 0; z-index: 20; min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .75rem clamp(1rem, 3vw, 2.5rem); border-bottom: 1px solid var(--grey-100, #e4e8ee); background: var(--background-base, #fff); }
 .topbar-caption { color: var(--grey-700, #687586); font-size: .7rem; font-weight: 700; letter-spacing: .1em; }
 .topbar-account { display: flex; align-items: center; gap: .85rem; }
-.topbar-user { color: var(--color-text-strong, #263445); font-size: .82rem; font-weight: 600; }
-.mobile-menu-toggle, .mobile-brand, .mobile-signout, .mobile-navigation { display: none; }
-.theme-toggle { display: inline-flex; align-items: center; gap: .45rem; white-space: nowrap; }
+.mobile-menu-toggle, .mobile-brand, .mobile-navigation { display: none; }
+.theme-toggle { width: 42px; height: 42px; }
+.profile-menu { display: inline-flex; align-items: center; }
+.profile-menu :deep(.avatar-with-label) { max-width: 190px; }
+.profile-menu :deep(.avatar-label-name-small) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .page-content { width: 100%; max-width: 1440px; margin: 0 auto; padding: clamp(1rem, 3vw, 2.5rem); }
 
 @media (min-width: 1024px) and (max-width: 1439px) {
@@ -109,15 +128,12 @@ const logoCollapsed = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 4
 @media (max-width: 1023px) {
   :deep(.sidebar) { display: none; }
   :deep(.main-content-wrapper), :deep(.main-content-wrapper.sidebar-collapsed) { width: 100%; margin-left: 0; }
-  .mobile-menu-toggle, .mobile-brand, .mobile-signout { display: inline-flex; }
+  .mobile-menu-toggle, .mobile-brand { display: inline-flex; }
   .mobile-brand { align-items: center; gap: .55rem; color: var(--color-text-strong, #263445); text-decoration: none; font-size: .9rem; font-weight: 700; }
   .mobile-brand-mark { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; color: var(--text-inverse-strong, #fff); background: var(--background-brand, #153e68); font-size: .8rem; }
   .topbar { justify-content: flex-start; padding: .65rem 1rem; }
   .topbar-caption { display: none; }
   .topbar-account { margin-left: auto; }
-  .topbar-user { display: none; }
-  .theme-toggle-label { display: none; }
-  .mobile-signout { font-size: .78rem; }
 .mobile-navigation { position: sticky; top: 64px; z-index: 19; display: grid; gap: .25rem; padding: .7rem 1rem; border-bottom: 1px solid var(--grey-100, #e4e8ee); background: var(--background-base, #fff); box-shadow: 0 8px 18px rgb(18 38 63 / 8%); }
 .mobile-nav-link { padding: .7rem .8rem; border-radius: 8px; color: var(--grey-1000, #263445); text-decoration: none; font-size: .9rem; }
   .mobile-nav-link:hover, .mobile-nav-link.router-link-exact-active { color: var(--brand-1000, #176b72); background: var(--background-sunken, #f5f7fa); }
@@ -128,8 +144,6 @@ const logoCollapsed = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 4
   .mobile-menu-toggle { min-width: 40px; padding-inline: .65rem; font-size: 1.1rem; }
   .mobile-brand { flex: 1; font-size: .82rem; }
   .topbar-account { margin-left: 0; }
-  .mobile-signout { padding-inline: .65rem; }
-  .theme-toggle { min-width: 40px; padding-inline: .65rem; }
   .page-content { padding: 1rem .75rem; }
 }
 </style>

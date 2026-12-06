@@ -3,7 +3,7 @@ import type { Me } from "../types/auth";
 import { guardRedirect } from "./guard";
 
 const me = (over: Partial<Me> = {}): Me => ({
-  id: "1", displayName: "T", roles: ["member"], permissions: ["self.read"],
+  id: "1", displayName: "T", whatsapp: "94771234567", email: null, roles: ["member"], permissions: ["self.read"],
   mustChangePassword: false, profileCompleted: true, memberId: null, ...over,
 });
 

@@ -38,6 +38,14 @@ export const profileSchema = z.object({
 });
 export type ProfileInput = z.infer<typeof profileSchema>;
 
+export const accountSettingsSchema = z.object({
+  displayName: z.string().trim().min(2).max(60),
+  email: z.string().email().optional().or(z.literal("")),
+  whatsapp: z.string().trim().min(1),
+  currentPassword: z.string().optional(),
+});
+export type AccountSettingsInput = z.infer<typeof accountSettingsSchema>;
+
 export const createPaymentSchema = z.object({
   idempotencyKey: z.string().uuid(),
   memberId: z.string().uuid(),

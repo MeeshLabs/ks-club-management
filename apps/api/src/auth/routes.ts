@@ -1,6 +1,6 @@
 import { and, eq, ne } from "drizzle-orm";
 import type { FastifyPluginAsync } from "fastify";
-import { changePasswordSchema, loginSchema, normalizeLkWhatsapp, profileSchema } from "@ks/shared";
+import { accountSettingsSchema, changePasswordSchema, loginSchema, normalizeLkWhatsapp, profileSchema } from "@ks/shared";
 import { audit } from "../lib/audit";
 import { HttpError } from "../lib/http";
 import { sessions, users } from "../db/schema";
@@ -102,6 +102,43 @@ export const authRoutes: FastifyPluginAsync = async (app) => {
         profileCompleted: true,
       })
       .where(eq(users.id, req.user!.id));
+    return { ok: true };
+  });
+
+  app.patch("/auth/account-settings", { preHandler: app.guard(undefined, { allowOnboarding: true }) }, async (req) => {
+    const input = accountSettingsSchema.parse(req.body);
+    const user = req.user!;
+    const [current] = await db.select().from(users).where(eq(users.id, user.id)).limit(1);
+    if (!current) throw new HttpError(404, "Account not found");
+
+    let whatsapp: string;
+    try {
+      whatsapp = normalizeLkWhatsapp(input.whatsapp);
+    } catch {
+      throw new HttpError(400, "Enter a valid Sri Lankan mobile number");
+    }
+
+    const phoneChanged = whatsapp !== current.whatsappE164;
+    if (phoneChanged) {
+      if (!input.currentPassword || !(await verifyPassword(input.currentPassword, current.passwordHash))) {
+        throw new HttpError(400, "Enter your current password to change your WhatsApp number");
+      }
+      const [existing] = await db.select({ id: users.id }).from(users).where(eq(users.whatsappE164, whatsapp)).limit(1);
+      if (existing) throw new HttpError(409, "That WhatsApp number is already linked to another account");
+    }
+
+    await db.update(users).set({ displayName: input.displayName, email: input.email || null, whatsappE164: whatsapp }).where(eq(users.id, user.id));
+    if (phoneChanged) {
+      await db.delete(sessions).where(and(eq(sessions.userId, user.id), ne(sessions.id, req.sessionId!)));
+    }
+    await audit(db, {
+      actorUserId: user.id,
+      action: "user.account_settings_updated",
+      entity: "user",
+      entityId: user.id,
+      before: { displayName: current.displayName, email: current.email, whatsapp: current.whatsappE164 },
+      after: { displayName: input.displayName, email: input.email || null, whatsapp },
+    });
     return { ok: true };
   });
 };
