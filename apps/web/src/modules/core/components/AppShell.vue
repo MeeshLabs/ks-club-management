@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
 import { RouterLink, RouterView, useRoute, useRouter } from "vue-router";
-import { Button, ButtonIcon, Dropdown, Sidebar } from "@meeshlabs/foundation";
+import { Button, ButtonIcon, Dropdown, Header, Sidebar } from "@meeshlabs/foundation";
 import { useSession } from "../store/session";
 import { useSignOut } from "../composables/useSignOut";
 import { useTheme } from "../composables/useTheme";
@@ -30,9 +30,10 @@ const foundationNavGroups = computed(() => ({
   },
 }));
 const accountMenuItems = computed(() => [
-  { label: "Profile settings", onClick: () => router.push("/settings/profile") },
+  // { label: "Profile settings", onClick: () => router.push("/settings/profile") },
   { label: "Sign out", onClick: signOut },
 ]);
+const notificationItems = [{ label: "You're all caught up", disabled: true }];
 
 watch(() => route.fullPath, () => { mobileMenuOpen.value = false; });
 
@@ -50,22 +51,26 @@ const logoCollapsed = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 4
   >
     <template #main-content>
       <div class="app-content">
-        <header class="topbar">
-          <Button
-            class="mobile-menu-toggle"
-            type="secondary"
-            aria-controls="mobile-navigation"
-            :aria-label="mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'"
-            :aria-expanded="mobileMenuOpen"
-            @click="mobileMenuOpen = !mobileMenuOpen"
-          >
-            {{ mobileMenuOpen ? "×" : "☰" }}
-          </Button>
-          <RouterLink class="mobile-brand" to="/" aria-label="KS Badminton dashboard">
-            <span class="mobile-brand-mark">KS</span><span>KS Badminton</span>
-          </RouterLink>
-          <span class="topbar-caption">KS BADMINTON CLUB</span>
-          <div class="topbar-account">
+        <Header class="app-header">
+          <template #breadcrumbs>
+            <div class="header-brand-area">
+              <Button
+                class="mobile-menu-toggle"
+                type="secondary"
+                aria-controls="mobile-navigation"
+                :aria-label="mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'"
+                :aria-expanded="mobileMenuOpen"
+                @click="mobileMenuOpen = !mobileMenuOpen"
+              >
+                {{ mobileMenuOpen ? "×" : "☰" }}
+              </Button>
+              <RouterLink class="mobile-brand" to="/" aria-label="KS Badminton dashboard">
+                <span class="mobile-brand-mark">KS</span><span>KS Badminton Club</span>
+              </RouterLink>
+              <span class="topbar-caption">KS BADMINTON CLUB</span>
+            </div>
+          </template>
+          <template #actions>
             <ButtonIcon
               class="theme-toggle"
               type="secondary"
@@ -76,6 +81,30 @@ const logoCollapsed = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 4
               :aria-label="isDarkMode ? 'Switch to light theme' : 'Switch to dark theme'"
               @click="toggleTheme"
             />
+            <ButtonIcon
+              class="header-action"
+              type="tertiary"
+              tone="neutral"
+              size="medium"
+              shape="square"
+              icon="Settings01Icon"
+              aria-label="Profile settings"
+              @click="router.push('/settings/profile')"
+            />
+            <Dropdown
+              class="notification-menu"
+              trigger-type="button_icon"
+              icon="Bell01Icon"
+              type="tertiary"
+              tone="neutral"
+              size="medium"
+              label="Notifications"
+              :items="notificationItems"
+              align="right"
+              position="bottom"
+            />
+          </template>
+          <template #dropdown>
             <Dropdown
               class="profile-menu"
               trigger-type="avatar"
@@ -88,8 +117,8 @@ const logoCollapsed = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 4
               align="right"
               position="bottom"
             />
-          </div>
-        </header>
+          </template>
+        </Header>
 
         <nav v-if="mobileMenuOpen" id="mobile-navigation" class="mobile-navigation" aria-label="Main navigation">
           <RouterLink v-for="item in visible" :key="item.to" :to="item.to" class="mobile-nav-link">
@@ -111,9 +140,14 @@ const logoCollapsed = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 4
 .desktop-navigation :deep(.navlink-selected.navlink-vertical) { color: var(--ks-nav-text); background-color: var(--ks-nav-active); border-color: var(--ks-nav-accent); }
 .desktop-navigation :deep(.navlink-icon), .desktop-navigation :deep(.sidebar-toggle-btn), .desktop-navigation :deep(.sidebar-toggle-icon) { color: var(--ks-nav-text); }
 .desktop-navigation :deep(.sidebar-divider) { border-color: var(--ks-nav-border); }
-.topbar { position: sticky; top: 0; z-index: 20; min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .75rem clamp(1rem, 3vw, 2.5rem); border-bottom: 1px solid var(--grey-100, #e4e8ee); background: var(--background-base, #fff); }
+.app-header { position: sticky; top: 0; }
+.app-header :deep(.header-navigation) { padding-left: clamp(1rem, 3vw, 2.5rem); padding-right: clamp(1rem, 3vw, 2.5rem); }
+.app-header :deep(.breadcrumb-container) { flex: 1; }
+.header-brand-area { display: flex; min-width: 0; align-items: center; gap: .8rem; }
 .topbar-caption { color: var(--grey-700, #687586); font-size: .7rem; font-weight: 700; letter-spacing: .1em; }
-.topbar-account { display: flex; align-items: center; gap: .85rem; }
+.app-header :deep(.button-icon-group) { gap: .25rem; }
+.header-action, .notification-menu, .theme-toggle { display: inline-flex; align-items: center; justify-content: center; }
+.notification-menu :deep(.btn-icon), .header-action { width: 44px; height: 44px; }
 .mobile-menu-toggle, .mobile-brand, .mobile-navigation { display: none; }
 .theme-toggle { width: 42px; height: 42px; }
 .profile-menu { display: inline-flex; align-items: center; }
@@ -128,22 +162,27 @@ const logoCollapsed = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 4
 @media (max-width: 1023px) {
   :deep(.sidebar) { display: none; }
   :deep(.main-content-wrapper), :deep(.main-content-wrapper.sidebar-collapsed) { width: 100%; margin-left: 0; }
+  .app-header :deep(.header-navigation) { height: 64px; gap: .5rem; padding: .5rem .75rem; }
   .mobile-menu-toggle, .mobile-brand { display: inline-flex; }
   .mobile-brand { align-items: center; gap: .55rem; color: var(--color-text-strong, #263445); text-decoration: none; font-size: .9rem; font-weight: 700; }
   .mobile-brand-mark { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; color: var(--text-inverse-strong, #fff); background: var(--background-brand, #153e68); font-size: .8rem; }
-  .topbar { justify-content: flex-start; padding: .65rem 1rem; }
   .topbar-caption { display: none; }
-  .topbar-account { margin-left: auto; }
-.mobile-navigation { position: sticky; top: 64px; z-index: 19; display: grid; gap: .25rem; padding: .7rem 1rem; border-bottom: 1px solid var(--grey-100, #e4e8ee); background: var(--background-base, #fff); box-shadow: 0 8px 18px rgb(18 38 63 / 8%); }
-.mobile-nav-link { padding: .7rem .8rem; border-radius: 8px; color: var(--grey-1000, #263445); text-decoration: none; font-size: .9rem; }
+  .app-header :deep(.right-side-elements) { gap: .25rem; }
+  .app-header :deep(.button-icon-group) { gap: 0; }
+  .mobile-navigation { position: sticky; top: 64px; z-index: 19; display: grid; gap: .25rem; padding: .7rem 1rem; border-bottom: 1px solid var(--grey-100, #e4e8ee); background: var(--background-base, #fff); box-shadow: 0 8px 18px rgb(18 38 63 / 8%); }
+  .mobile-nav-link { padding: .7rem .8rem; border-radius: 8px; color: var(--grey-1000, #263445); text-decoration: none; font-size: .9rem; }
   .mobile-nav-link:hover, .mobile-nav-link.router-link-exact-active { color: var(--brand-1000, #176b72); background: var(--background-sunken, #f5f7fa); }
 }
 
 @media (max-width: 520px) {
-  .topbar { flex-wrap: wrap; gap: .5rem; }
+  .app-header :deep(.header-navigation) { padding-inline: .5rem; }
   .mobile-menu-toggle { min-width: 40px; padding-inline: .65rem; font-size: 1.1rem; }
-  .mobile-brand { flex: 1; font-size: .82rem; }
-  .topbar-account { margin-left: 0; }
+  .mobile-brand { font-size: .78rem; }
+  .notification-menu :deep(.btn-icon), .header-action { width: 36px; height: 40px; }
+  .theme-toggle { width: 36px; height: 40px; }
+  .profile-menu :deep(.avatar-label-name-small) { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
   .page-content { padding: 1rem .75rem; }
 }
+
+@media (max-width: 380px) { .mobile-brand span:last-child { display: none; } }
 </style>
