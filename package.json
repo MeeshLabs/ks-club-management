@@ -1,0 +1,26 @@
+{
+  "name": "ks-club",
+  "version": "0.1.0",
+  "private": true,
+  "description": "KS Badminton Club – member fees, expenses and dashboards",
+  "engines": {
+    "node": ">=22",
+    "pnpm": ">=9"
+  },
+  "scripts": {
+    "dev": "pnpm --parallel --filter @ks/api --filter @ks/web dev",
+    "build": "pnpm -r build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "format": "prettier --write .",
+    "db:up": "docker compose up -d postgres",
+    "db:generate": "pnpm --filter @ks/api db:generate",
+    "db:migrate": "pnpm --filter @ks/api db:migrate",
+    "db:seed": "pnpm --filter @ks/api db:seed",
+    "create-admin": "pnpm --filter @ks/api create-admin"
+  },
+  "devDependencies": {
+    "prettier": "^3.4.2",
+    "typescript": "^5.7.2"
+  }
+}

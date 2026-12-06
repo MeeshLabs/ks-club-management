@@ -1,0 +1,27 @@
+/* App-level tokens. When your design system is wired in (docs/DESIGN-SYSTEM.md), import its token
+   CSS here and delete what you no longer need. Colours mirror the club workbook. */
+:root {
+  --ks-navy: #1f4e78;
+  --ks-blue: #2e75b6;
+  --ks-blue-soft: #ddebf7;
+  --ks-out: #c55a11;
+  --ks-balance: #548235;
+  --ks-paid: #006100;
+  --ks-paid-bg: #c6efce;
+  --ks-pending: #9c0006;
+  --ks-pending-bg: #ffc7ce;
+  --ks-partial: #9c5700;
+  --ks-partial-bg: #ffeb9c;
+  --ks-text: #1a1a1a;
+  --ks-text-2: #595959;
+  --ks-page: #f7f8fa;
+  --ks-card: #ffffff;
+  --ks-border: #d9dde3;
+  --ks-radius: 8px;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ks-text); background: var(--ks-page); }
+h1 { font-size: 1.5rem; margin: 0 0 1rem; }
+.stack { display: grid; gap: 1rem; }
+.page { max-width: 960px; margin: 0 auto; padding: 1.5rem 1rem; }
+.error { color: var(--ks-pending); }

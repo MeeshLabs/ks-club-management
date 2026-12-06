@@ -1,0 +1,15 @@
+# Creates every active member's charge for the month. Runs at 06:00 Sri Lanka time (00:30 UTC) on the 1st.
+# Safe to run twice. You can also run it by hand from the Actions tab, or press "Generate charges" in the app.
+name: Monthly charges
+on:
+  schedule:
+    - cron: "30 0 1 * *"
+  workflow_dispatch:
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          curl -fsS -X POST "${{ vars.API_URL }}/jobs/generate-charges" \
+            -H "x-jobs-secret: ${{ secrets.JOBS_SHARED_SECRET }}"

@@ -1,0 +1,21 @@
+# /etc/systemd/system/ks-api.service
+# Enable with: sudo systemctl enable --now ks-api
+[Unit]
+Description=KS Badminton Club API
+After=network.target
+
+[Service]
+Type=simple
+User=ks
+WorkingDirectory=/opt/ks-club/apps/api
+# KEY=value lines, no quotes or spaces. Copy of apps/api/.env.example with real values.
+EnvironmentFile=/opt/ks-club/.env.api
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/node dist/server.js
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=full
+
+[Install]
+WantedBy=multi-user.target
