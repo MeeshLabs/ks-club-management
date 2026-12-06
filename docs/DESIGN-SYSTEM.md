@@ -1,6 +1,6 @@
 # Using the Vue design system (`@meeshlabs/foundation`)
 
-The web app imports every UI component from one file: [apps/web/src/ui/index.ts](file:///Users/supunbatagoda/dev/meesh-labs/ksbc/apps/web/src/ui/index.ts). It wraps/re-exports `@meeshlabs/foundation` (published from `MeeshLabs/meesh-design-system`) so views stay decoupled from upstream prop changes.
+The web app imports components directly from `@meeshlabs/foundation` (published from `MeeshLabs/meesh-design-system`). Views use Foundation's component props and CSS tokens directly; there is no app-level wrapper layer.
 
 ## 1. Distribution & Registry (Production / CI)
 
@@ -35,10 +35,10 @@ When developing components locally before publishing a new version:
    ```
    _(If `@meeshlabs/foundation` has not been published yet, symlink `apps/web/node_modules/@meeshlabs/foundation` to `../../../../meesh-design-system/dist` so `vue-tsc` can also read `index.d.ts`.)_
 
-## 3. Styling & Adapters
+## 3. Styling & Components
 
 - [apps/web/src/main.ts](file:///Users/supunbatagoda/dev/meesh-labs/ksbc/apps/web/src/main.ts) imports `@meeshlabs/foundation/styles.css` before `./styles.css`.
-- [apps/web/src/ui/](file:///Users/supunbatagoda/dev/meesh-labs/ksbc/apps/web/src/ui/index.ts) adapts `Button`, `Card`, `TextField`, and `StatusBadge` to `@meeshlabs/foundation` (`Button`, `Card`, `TextInput`, `Badge`) and re-exports `Alert`, `Badge`, and `Select`.
+- Views import components such as `Button`, `Card`, `TextInput`, `Badge`, `Checkbox`, `Alert`, and `Select` directly from `@meeshlabs/foundation`.
 
 ## Not available yet
 

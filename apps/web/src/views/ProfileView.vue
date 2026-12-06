@@ -4,7 +4,7 @@ import { useRouter } from "vue-router";
 import { profileSchema } from "@ks/shared";
 import { api, ApiError } from "@/lib/api";
 import { useSession } from "@/stores/session";
-import { Alert, Button, Card, Select, TextField } from "@/ui";
+import { Alert, Button, Card, Checkbox, Select, TextInput } from "@meeshlabs/foundation";
 
 const playingLevels = [
   { label: "Prefer not to say", value: "" },
@@ -52,15 +52,15 @@ async function submit() {
   <main class="page" style="max-width: 520px">
     <Card title="Welcome! Tell us about you">
       <form class="stack" @submit.prevent="submit">
-        <TextField v-model="form.displayName" label="Name" required />
-        <TextField v-model="form.email" label="Email (optional)" type="email" />
-        <TextField v-model="form.emergencyContactName" label="Emergency contact name" />
-        <TextField v-model="form.emergencyContactPhone" label="Emergency contact number" type="tel" />
+        <TextInput v-model="form.displayName" label="Name" required />
+        <TextInput v-model="form.email" label="Email (optional)" type="email" />
+        <TextInput v-model="form.emergencyContactName" label="Emergency contact name" />
+        <TextInput v-model="form.emergencyContactPhone" label="Emergency contact number" type="text" />
         <Select v-model="form.playingLevel" label="Playing level" placeholder="Prefer not to say" :options="playingLevels" />
-        <label class="consent"><input v-model="form.remindersConsent" type="checkbox" /> Send me fee reminders on WhatsApp</label>
+        <Checkbox v-model="form.remindersConsent" label="Send me fee reminders on WhatsApp" />
         <!-- TODO: profile photo -> POST /files/upload-url, PUT the file to the returned URL, send photoKey -->
         <Alert v-if="error" tone="destructive" size="small" :description="error" />
-        <Button type="submit" :disabled="busy" :loading="busy">{{ busy ? "Saving..." : "Finish" }}</Button>
+        <Button html-type="submit" :is-disabled="busy" :loading="busy">{{ busy ? "Saving..." : "Finish" }}</Button>
       </form>
     </Card>
   </main>

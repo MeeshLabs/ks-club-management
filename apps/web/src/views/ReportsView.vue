@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Card } from "@/ui";
+import { Card } from "@meeshlabs/foundation";
 </script>
 
 <template>

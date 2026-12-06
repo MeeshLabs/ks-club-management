@@ -4,7 +4,7 @@ import { useRouter } from "vue-router";
 import { changePasswordSchema } from "@ks/shared";
 import { api, ApiError } from "@/lib/api";
 import { useSession } from "@/stores/session";
-import { Button, Card, TextField } from "@/ui";
+import { Alert, Button, Card, TextInput } from "@meeshlabs/foundation";
 
 const session = useSession();
 const router = useRouter();
@@ -35,10 +35,10 @@ async function submit() {
     <Card title="Choose a new password">
       <form class="stack" @submit.prevent="submit">
         <p>Your account starts with a default password. Set your own to continue.</p>
-        <TextField v-model="currentPassword" label="Current (default) password" type="password" autocomplete="current-password" required />
-        <TextField v-model="newPassword" label="New password" type="password" autocomplete="new-password" hint="At least 10 characters, with a letter and a number" required />
-        <p v-if="error" class="error" role="alert">{{ error }}</p>
-        <Button type="submit" :disabled="busy">{{ busy ? "Saving..." : "Save password" }}</Button>
+        <TextInput v-model="currentPassword" label="Current (default) password" type="password" required />
+        <TextInput v-model="newPassword" label="New password" type="password" hint="At least 10 characters, with a letter and a number" required />
+        <Alert v-if="error" tone="destructive" size="small" :description="error" />
+        <Button html-type="submit" :is-disabled="busy" :loading="busy">{{ busy ? "Saving..." : "Save password" }}</Button>
       </form>
     </Card>
   </main>

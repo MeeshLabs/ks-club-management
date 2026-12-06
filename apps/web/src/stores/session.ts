@@ -26,8 +26,13 @@ export const useSession = defineStore("session", () => {
     loaded.value = true;
   }
   async function logout() {
-    await api("/auth/logout", { method: "POST" });
-    me.value = null;
+    try {
+      await api("/auth/logout", { method: "POST" });
+    } finally {
+      // Always clear local authentication state, even if the API is unavailable.
+      me.value = null;
+      loaded.value = true;
+    }
   }
 
   return { me, loaded, can, isStaff, load, ensureLoaded, login, logout };
