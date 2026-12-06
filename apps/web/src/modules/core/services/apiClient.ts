@@ -13,10 +13,13 @@ export class ApiError extends Error {
 
 /** fetch wrapper: sends the session cookie and the header the API requires on changes. */
 export async function api<T>(path: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
+  const headers: Record<string, string> = { "x-requested-with": "ks-web" };
+  if (init.body !== undefined) headers["content-type"] = "application/json";
+
   const res = await fetch(`${BASE}${path}`, {
     method: init.method ?? "GET",
     credentials: "include",
-    headers: { "content-type": "application/json", "x-requested-with": "ks-web" },
+    headers,
     body: init.body === undefined ? undefined : JSON.stringify(init.body),
   });
   const data = await res.json().catch(() => null);

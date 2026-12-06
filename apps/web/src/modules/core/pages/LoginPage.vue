@@ -30,7 +30,7 @@ async function submit() {
   <main class="page" style="max-width: 420px">
     <Card title="KS Badminton Club">
       <form class="stack" @submit.prevent="submit">
-        <TextInput v-model="username" label="WhatsApp number" type="text" hint="For example 0771234567" required />
+        <TextInput v-model="username" label="WhatsApp number" type="text" required />
         <TextInput v-model="password" label="Password" type="password" required />
         <Alert v-if="error" tone="destructive" size="small" :description="error" />
         <Button html-type="submit" :is-disabled="busy" :loading="busy">{{ busy ? "Signing in..." : "Sign in" }}</Button>
