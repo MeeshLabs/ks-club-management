@@ -18,25 +18,60 @@ docs/         STACK.md (why this stack), DESIGN-SYSTEM.md (using your Vue compon
 
 ## Quick start
 
-Requirements: Node 22+, pnpm 9+ (`corepack enable`), Docker (for the local database).
+Requirements: Node 22+, pnpm 12 (`corepack enable`), PostgreSQL 16+ (local Homebrew `postgresql@17` or Docker), and a classic GitHub PAT with `read:packages` (to install `@meeshlabs/foundation` from GitHub Packages).
+
+### 1. Authenticate GitHub Packages (one-time per machine)
+
+[`.npmrc`](../.npmrc) routes `@meeshlabs` to `https://npm.pkg.github.com`. Add your token to your personal `~/.npmrc` (never commit tokens to the repo):
+
+```bash
+echo "//npm.pkg.github.com/:_authToken=YOUR_GITHUB_PAT" >> ~/.npmrc
+```
+
+### 2. Install dependencies & configure env
 
 ```bash
 pnpm install
 cp apps/api/.env.example apps/api/.env
 cp apps/web/.env.example apps/web/.env
-pnpm db:up                                   # local Postgres in Docker (or point DATABASE_URL at a Neon branch)
-pnpm db:generate                             # first migration, from apps/api/src/db/schema.ts
+```
+
+### 3. Local PostgreSQL setup
+
+Pick either **local PostgreSQL (no Docker)** or **Docker**:
+
+- **Option A — Local PostgreSQL (Homebrew `postgresql@17` on macOS):**
+
+  ```bash
+  brew services start postgresql@17
+  psql -d postgres -c "CREATE ROLE ks WITH LOGIN PASSWORD 'ks';"
+  createdb -O ks ks_club
+  ```
+
+  This matches the default `DATABASE_URL=postgres://ks:ks@localhost:5432/ks_club` in `apps/api/.env`.
+
+- **Option B — Docker:**
+
+  ```bash
+  pnpm db:up                                   # local Postgres in Docker (or point DATABASE_URL at a Neon branch)
+  ```
+
+### 4. Migrate, seed, create admin & run
+
+```bash
 pnpm db:migrate && pnpm db:seed              # tables, then roles / permissions / categories / fee tiers
 pnpm create-admin -- --name "Your Name" --whatsapp 0771234567   # prints a one-time password
 pnpm dev                                     # web http://localhost:5173, api http://localhost:4000
 ```
 
+> Run `pnpm db:generate` only after modifying `apps/api/src/db/schema.ts` (the initial migration is already in `apps/api/drizzle/`).
+> To test unpublished local changes from `../meesh-design-system`, run `npm run build` there and start the web app with `USE_LOCAL_DS=true pnpm --filter @ks/web dev` (see [DESIGN-SYSTEM.md](./DESIGN-SYSTEM.md)).
+
 Sign in with your WhatsApp number and the one-time password; you will be asked to set your own password and
 fill in your profile. Members are then created from the app with `POST /members/import` (the Members screen
 is the next thing to build).
 
-Dependency versions are ranges from mid-2026 knowledge and there is no lockfile, so the first `pnpm install`
-picks the newest matching versions. Commit `pnpm-lock.yaml` afterwards (CI and deploy use `--frozen-lockfile`).
+Commit `pnpm-lock.yaml` whenever dependencies change (CI and deploy use `--frozen-lockfile`).
 
 ## How sign-in works (no third-party service)
 
@@ -71,12 +106,12 @@ today). These are phases 2 to 4 of the plan. `apps/api/sql/views.sql` has draft 
 
 ## Commands
 
-| Command | What it does |
-|---|---|
-| `pnpm dev` | API (tsx watch) and web (Vite) together |
-| `pnpm typecheck` / `pnpm test` / `pnpm build` | Across both apps and the shared package |
-| `pnpm db:up` / `db:generate` / `db:migrate` / `db:seed` | Local database and Drizzle migrations |
-| `pnpm create-admin -- --name ... --whatsapp ...` | First super admin |
+| Command                                                 | What it does                            |
+| ------------------------------------------------------- | --------------------------------------- |
+| `pnpm dev`                                              | API (tsx watch) and web (Vite) together |
+| `pnpm typecheck` / `pnpm test` / `pnpm build`           | Across both apps and the shared package |
+| `pnpm db:up` / `db:generate` / `db:migrate` / `db:seed` | Local database and Drizzle migrations   |
+| `pnpm create-admin -- --name ... --whatsapp ...`        | First super admin                       |
 
 ## Deployment (Oracle VM + Cloudflare)
 
@@ -88,7 +123,7 @@ sudo -u ks git clone git@github.com:YOU/ks-club.git /opt/ks-club      # needs a 
 sudo cp /opt/ks-club/infra/systemd/ks-api.service /etc/systemd/system/
 # /opt/ks-club/.env.api  = apps/api/.env.example with real values (COOKIE_SECURE=true, COOKIE_DOMAIN=.yourdomain.com)
 echo 'ks ALL=(root) NOPASSWD: /bin/systemctl restart ks-api' | sudo tee /etc/sudoers.d/ks-api
-# first build by hand:  cd /opt/ks-club && pnpm install --frozen-lockfile && pnpm --filter @ks/api build
+# first build by hand:  cd /opt/ks-club && pnpm install --frozen-lockfile --filter @ks/api... && pnpm --filter @ks/api build
 #                       (cd apps/api && set -a && . ../../.env.api && set +a && node dist/migrate.js && pnpm db:seed)
 sudo systemctl enable --now ks-api
 ```

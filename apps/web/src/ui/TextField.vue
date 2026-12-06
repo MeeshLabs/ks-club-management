@@ -1,19 +1,53 @@
 <script setup lang="ts">
-defineProps<{ label: string; type?: string; hint?: string; autocomplete?: string; required?: boolean }>();
+import { computed } from "vue";
+import { TextInput as FoundationTextInput } from "@meeshlabs/foundation";
+
+const props = withDefaults(
+  defineProps<{
+    label: string;
+    type?: string;
+    placeholder?: string;
+    hint?: string;
+    errorMessage?: string;
+    autocomplete?: string;
+    required?: boolean;
+    optional?: boolean;
+    disabled?: boolean;
+    readonly?: boolean;
+  }>(),
+  {
+    type: "text",
+    placeholder: "",
+    hint: "",
+    errorMessage: "",
+    required: false,
+    optional: false,
+    disabled: false,
+    readonly: false,
+  },
+);
+
 const model = defineModel<string>({ default: "" });
+
+const inputType = computed<"text" | "number" | "email" | "password">(() => {
+  if (props.type === "number" || props.type === "email" || props.type === "password") {
+    return props.type;
+  }
+  return "text";
+});
 </script>
 
 <template>
-  <label class="field">
-    <span class="label">{{ label }}</span>
-    <input v-model="model" :type="type ?? 'text'" :autocomplete="autocomplete" :required="required" />
-    <span v-if="hint" class="hint">{{ hint }}</span>
-  </label>
+  <FoundationTextInput
+    v-model="model"
+    :label="label"
+    :type="inputType"
+    :placeholder="placeholder"
+    :hint="hint"
+    :error-message="errorMessage"
+    :required="required"
+    :optional="optional"
+    :disabled="disabled"
+    :readonly="readonly"
+  />
 </template>
-
-<style scoped>
-.field { display: grid; gap: 0.25rem; }
-.label { font-size: 0.8rem; font-weight: 600; }
-input { font: inherit; padding: 0.5rem 0.75rem; border: 1px solid var(--ks-border); border-radius: var(--ks-radius); }
-.hint { font-size: 0.8rem; color: var(--ks-text-2); }
-</style>

@@ -4,3 +4,5 @@ packages:
 allowBuilds:
   esbuild: true
   vue-demi: true
+minimumReleaseAgeExclude:
+  - "@meeshlabs/foundation@0.3.13-next.1"

@@ -1,15 +1,25 @@
 <script setup lang="ts">
-defineProps<{ title?: string }>();
+import { Card as FoundationCard } from "@meeshlabs/foundation";
+
+withDefaults(
+  defineProps<{
+    title?: string;
+    description?: string;
+    elevation?: "base" | "sunken" | "raised" | "overlay" | "alternate" | "brand" | "inverse";
+  }>(),
+  {
+    elevation: "raised",
+  },
+);
 </script>
 
 <template>
-  <section class="card">
-    <h2 v-if="title">{{ title }}</h2>
+  <FoundationCard
+    :title="title"
+    :description="description"
+    :show-title="Boolean(title || description)"
+    :elevation="elevation"
+  >
     <slot />
-  </section>
+  </FoundationCard>
 </template>
-
-<style scoped>
-.card { background: var(--ks-card); border: 1px solid var(--ks-border); border-radius: 12px; padding: 1rem; }
-h2 { margin: 0 0 0.75rem; font-size: 1.1rem; }
-</style>

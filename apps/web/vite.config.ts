@@ -1,14 +1,21 @@
 import vue from "@vitejs/plugin-vue";
 import { fileURLToPath, URL } from "node:url";
-import { defineConfig } from "vitest/config";
+import { defineConfig, type UserConfig } from "vitest/config";
+
+const localFoundationDist = fileURLToPath(new URL("../../../meesh-design-system/dist", import.meta.url));
+const useLocalDesignSystem = process.env.USE_LOCAL_DS === "true";
 
 export default defineConfig({
-  plugins: [vue()],
+  plugins: [vue() as unknown as NonNullable<UserConfig["plugins"]>[number]],
   resolve: {
     alias: {
       "@": fileURLToPath(new URL("./src", import.meta.url)),
-      // Your Vue design system, straight from source while you develop (see docs/DESIGN-SYSTEM.md):
-      // "@meesh/design-system": fileURLToPath(new URL("../../../meesh-design-system/src", import.meta.url)),
+      ...(useLocalDesignSystem
+        ? {
+            "@meeshlabs/foundation/styles.css": `${localFoundationDist}/foundation.css`,
+            "@meeshlabs/foundation": `${localFoundationDist}/foundation.es.js`,
+          }
+        : {}),
     },
   },
   server: { port: 5173 },
